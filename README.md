@@ -1,8 +1,113 @@
-# Newsbit Free Bootstrap Magazine Template
+# Briturn — Britain Returning to Europe
 
-![newsbit](https://assets.teamosis.com/thumbs/newsbit.png)
+A news aggregator focused on the campaign for Great Britain to rejoin the European Union. Built on the [Newsbit Bootstrap template](https://github.com/themefisher/newsbit-bootstrap) with a PHP backend and vanilla JavaScript frontend.
 
-👉🏻[View Live Preview](https://newsbit-bootstrap.vercel.app/)
+**Domains:** briturn.com | briturn.co.uk  
+**Topic:** Brexit, UK-EU relations, European politics, the Rejoin movement
+
+---
+
+## How it works
+
+- On each page request, PHP checks a JSON cache file (`theme/api/cache/news.json`)
+- If the cache is older than **60 minutes**, PHP fetches fresh articles from [TheNewsAPI](https://www.thenewsapi.com/) and writes them to the cache
+- The browser receives the cached JSON and vanilla JavaScript populates all page sections dynamically
+
+---
+
+## Deployment on AWS (Apache + PHP)
+
+### Requirements
+
+- PHP 7.4+ with **cURL** extension enabled (falls back to `file_get_contents` if unavailable)
+- Apache with `.htaccess` support (or equivalent rewrite rules)
+- Write access to `theme/api/cache/` for the web server user
+
+### Steps
+
+**1. Copy and configure the API key**
+
+```bash
+cp theme/api/config.example.php theme/api/config.php
+```
+
+Edit `theme/api/config.php` and set your API key:
+
+```php
+define('NEWSAPI_KEY', 'your_key_here');
+```
+
+> `config.php` is in `.gitignore` — it will **never** be committed to source control.
+
+**2. Make the cache directory writable by Apache**
+
+```bash
+chmod 775 theme/api/cache
+chown -R www-data:www-data theme/api/cache   # adjust user if not www-data
+```
+
+**3. Deploy `theme/` to your web root**
+
+Upload the contents of the `theme/` directory to your Apache document root (e.g. `/var/www/html/`).
+
+**4. Test the PHP endpoint directly**
+
+```
+https://yourdomain.com/api/news.php
+```
+
+It should return a JSON object with a `data` array of news articles. If you see `{"data":[],"error":"..."}`, check your API key and that cURL is enabled.
+
+---
+
+## Local development
+
+You need a local PHP server to test the API proxy. The simplest way:
+
+```bash
+cd theme
+php -S localhost:8080
+```
+
+Then open `http://localhost:8080` in your browser.
+
+---
+
+## API usage (free tier)
+
+The free tier of TheNewsAPI allows **100 requests/day** and **3 articles per request**.  
+Briturn makes **4 searches per cache refresh** (Brexit, rejoin EU, European Union UK politics, UK Europe relations), returning up to 12 unique articles per hour.
+
+With a 60-minute cache: 4 requests × 24 hours = **96 requests/day** — within the free limit.
+
+---
+
+## Project structure
+
+```
+theme/                  ← deploy this directory to your web server
+├── index.html          ← single-page frontend
+├── css/style.css       ← theme stylesheet
+├── js/
+│   ├── custom.js       ← theme JS (nav, slick init)
+│   └── briturn.js      ← news fetching and DOM rendering (vanilla JS)
+├── api/
+│   ├── news.php        ← PHP proxy + 60-minute file cache
+│   ├── config.php      ← API key config (gitignored — create from example)
+│   ├── config.example.php
+│   └── cache/          ← runtime JSON cache (must be writable by web server)
+└── images/news/
+    └── placeholder.svg ← fallback image for articles with no thumbnail
+```
+
+---
+
+## Built with
+
+- [Newsbit Bootstrap Template](https://github.com/themefisher/newsbit-bootstrap) (MIT licence)
+- [TheNewsAPI](https://www.thenewsapi.com/) — news data
+- Bootstrap 4, jQuery, Slick Carousel, Font Awesome
+
 
 <!-- download -->
 ## Download and Installation

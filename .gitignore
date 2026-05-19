@@ -8,3 +8,11 @@ node_modules
 package-lock.json
 yarn.lock
 netlify
+*.md
+
+
+# Briturn — API key (never commit)
+theme/api/config.php
+
+# Briturn — cached news articles (runtime-generated)
+theme/api/cache/*.json
